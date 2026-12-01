@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b19"><title>STARFALL — 3D Space Combat</title>
 <style>
 :root{color-scheme:dark;--cyan:#65f4ff;--gold:#ffd778;--pink:#ff638d;--panel:#111b31}
@@ -13,7 +13,7 @@ main{width:min(100%,1040px)}header{text-align:center;margin:0 0 12px}h1{font-siz
 button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px solid #466383;background:#1a2b47;color:#eef7ff;font-weight:800;cursor:pointer}button.primary{background:linear-gradient(110deg,#65f4ff,#9ba5ff);color:#07101e;border:0}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}button:hover{filter:brightness(1.15)}.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.options{display:flex;justify-content:center;gap:8px;align-items:center;margin:10px 0;color:#aabbd4}.boss-track{height:8px;background:#26334b;border-radius:9px;overflow:hidden;margin:9px 0}.boss-track[hidden]{display:none}.boss-track div{height:100%;width:100%;background:linear-gradient(90deg,#ff638d,#ffd778);transition:width .12s}
 .info{text-align:center;color:#9fb2ce;font-size:.84rem;margin:10px 0}.mobile{display:none;grid-template-columns:repeat(3,64px);justify-content:space-between;gap:8px;margin:12px auto 0;max-width:270px}.mobile button{min-height:52px;padding:8px;font-size:1.1rem;touch-action:none;user-select:none}.mobile .fire{background:linear-gradient(120deg,#ff638d,#ffb36c);color:#1b0b18;border:0}
 @media(max-width:760px){.hud{grid-template-columns:repeat(4,1fr)}}@media(max-width:650px){body{padding:8px}.hud{grid-template-columns:repeat(3,1fr)}.stat{padding:6px}.mobile{display:grid}.info{font-size:.75rem}}
-</style></head>
+@media(max-width:900px){body{padding:8px}.mobile{display:grid;grid-template-columns:repeat(3,minmax(58px,76px));max-width:100%;gap:9px}.mobile button{min-height:58px;font-size:1.15rem}.arena{border-radius:12px}}@media(orientation:landscape) and (max-height:560px){body{padding:4px}header{margin-bottom:5px}header p{display:none}.hud{margin-bottom:5px}.mobile{margin-top:5px}.mobile button{min-height:42px}.info{margin:5px 0}}#game{display:none}.arena canvas#starfall3d{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none}button{touch-action:manipulation; -webkit-tap-highlight-color:transparent}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script></head>
 <body><main>
 <header><h1>STARFALL</h1><p>CINEMATIC SPACE OPERA • FIGHTER SQUADRONS • CAPITAL SHIP BATTLES</p></header>
 <section class="hud" aria-label="Game statistics">
@@ -95,7 +95,43 @@ flagship(W*.28,H*.28,.68,-.12);flagship(W*.64,H*.12,.36,.1);
 // Tiny escort craft formations crossing the distant starfield.
 for(let i=0;i<5;i++){let x=W*(.12+i*.16),y=H*(.39+(i%2)*.035);ctx.save();ctx.translate(x,y);ctx.scale(.22,.22);ctx.globalAlpha=.65;ctx.fillStyle='#9bb6d4';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(34,13);ctx.lineTo(8,9);ctx.lineTo(0,18);ctx.lineTo(-8,9);ctx.lineTo(-34,13);ctx.closePath();ctx.fill();ctx.fillStyle='#72dfff';ctx.fillRect(-3,12,6,18);ctx.restore()}
 }
+
+/* TRUE 3D RENDERER — Three.js. The original canvas renderer remains as a fallback. */
+let threeReady=false,renderer3d=null,scene3d=null,camera3d=null,world3d=null,stars3d=null,ship3d=null,boss3d=null,planet3d=null,capital3d=[],safeRing3d=null;
+const dynamic3d=[];
+function mat3(color,metalness=.35,roughness=.42,emissive=0){return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive:color,emissiveIntensity:emissive})}
+function makeFighter3D(enemy=false){const g=new THREE.Group(),body=mat3(enemy?0x9f3159:0x668fae,.82,.25,.22),dark=mat3(enemy?0x38182f:0x142c43,.72,.3,.08),glass=new THREE.MeshPhysicalMaterial({color:enemy?0xffa6c2:0x8ff5ff,metalness:.35,roughness:.12,clearcoat:1,emissive:enemy?0x8b1742:0x126d91,emissiveIntensity:.5}),glow=new THREE.MeshBasicMaterial({color:enemy?0xff416c:0x58eaff});
+const hull=new THREE.Mesh(new THREE.ConeGeometry(11,55,8),body);hull.rotation.x=Math.PI/2;hull.position.z=2;g.add(hull);
+const cockpit=new THREE.Mesh(new THREE.SphereGeometry(6,16,12),glass);cockpit.scale.set(.72,1.65,.55);cockpit.position.set(0,5,8);g.add(cockpit);
+const wingShape=new THREE.Shape();wingShape.moveTo(0,10);wingShape.lineTo(34,-12);wingShape.lineTo(28,-20);wingShape.lineTo(7,-15);wingShape.lineTo(0,-7);wingShape.closePath();
+const wingGeo=new THREE.ExtrudeGeometry(wingShape,{depth:3,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:1,bevelThickness:1});
+for(const side of [-1,1]){const w=new THREE.Mesh(wingGeo,side<0?dark:body);w.scale.x=side;w.position.z=0;g.add(w);const engine=new THREE.Mesh(new THREE.CylinderGeometry(2.4,3.5,13,10),glow);engine.rotation.x=Math.PI/2;engine.position.set(side*20,-15,1);g.add(engine)}
+const tail=new THREE.Mesh(new THREE.ConeGeometry(3.5,18,8),glow);tail.rotation.x=-Math.PI/2;tail.position.set(0,-29,0);g.add(tail);g.userData.engine=tail;return g}
+function makeCapital3D(scale=1){const g=new THREE.Group(),hull=mat3(0x536780,.9,.34,.12),deck=mat3(0xa4b8cb,.72,.28,.08),light=new THREE.MeshBasicMaterial({color:0x75dcff});const core=new THREE.Mesh(new THREE.BoxGeometry(190,32,20),hull);g.add(core);const bow=new THREE.Mesh(new THREE.ConeGeometry(19,62,4),deck);bow.rotation.z=Math.PI/4;bow.rotation.x=Math.PI/2;bow.position.y=108;g.add(bow);const bridge=new THREE.Mesh(new THREE.BoxGeometry(44,26,13),deck);bridge.position.set(0,7,17);g.add(bridge);for(let i=-5;i<=5;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(3,4,1),light);win.position.set(i*13,0,11);g.add(win)}for(let i=-1;i<=1;i++){const eng=new THREE.Mesh(new THREE.CylinderGeometry(4,6,20,10),light);eng.rotation.x=Math.PI/2;eng.position.set(i*17,-104,0);g.add(eng)}g.scale.setScalar(scale);return g}
+function addDynamic(mesh){world3d.add(mesh);dynamic3d.push(mesh);return mesh}
+function clearDynamic(){for(const m of dynamic3d){world3d.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(x=>x.dispose());else o.material.dispose()}})}dynamic3d.length=0}
+function init3D(){if(!window.THREE)return;try{const arena=document.querySelector('.arena');renderer3d=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer3d.setSize(W,H,false);renderer3d.outputColorSpace=THREE.SRGBColorSpace;renderer3d.toneMapping=THREE.ACESFilmicToneMapping;renderer3d.toneMappingExposure=1.25;renderer3d.domElement.id='starfall3d';renderer3d.domElement.setAttribute('aria-label','Interactive 3D Starfall space battle');arena.insertBefore(renderer3d.domElement,arena.firstChild);scene3d=new THREE.Scene();scene3d.background=new THREE.Color(0x030817);scene3d.fog=new THREE.FogExp2(0x071329,.00072);camera3d=new THREE.PerspectiveCamera(43,W/H,1,2600);camera3d.position.set(0,0,1040);camera3d.lookAt(0,0,0);world3d=new THREE.Group();scene3d.add(world3d);scene3d.add(new THREE.HemisphereLight(0x9ecfff,0x101020,1.45));const key=new THREE.DirectionalLight(0xd6eeff,2.3);key.position.set(-250,420,600);scene3d.add(key);const rim=new THREE.PointLight(0x4ccfff,160,900);rim.position.set(300,-100,250);scene3d.add(rim);
+const starGeo=new THREE.BufferGeometry(),positions=new Float32Array(1500*3);for(let i=0;i<1500;i++){positions[i*3]=(Math.random()-.5)*1900;positions[i*3+1]=(Math.random()-.5)*1200;positions[i*3+2]=-Math.random()*900}starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));stars3d=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc9e8ff,size:2.2,sizeAttenuation:true,transparent:true,opacity:.9}));scene3d.add(stars3d);
+planet3d=new THREE.Group();const planet=new THREE.Mesh(new THREE.SphereGeometry(104,48,32),new THREE.MeshStandardMaterial({color:0x557da9,metalness:.22,roughness:.72}));planet.position.set(360,170,-280);planet3d.add(planet);const atmo=new THREE.Mesh(new THREE.SphereGeometry(110,40,28),new THREE.MeshBasicMaterial({color:0x67cfff,transparent:true,opacity:.13,side:THREE.BackSide}));atmo.position.copy(planet.position);planet3d.add(atmo);const ring=new THREE.Mesh(new THREE.TorusGeometry(145,3,8,100),new THREE.MeshBasicMaterial({color:0x9bdfff,transparent:true,opacity:.48}));ring.position.copy(planet.position);ring.rotation.x=1.18;ring.rotation.y=-.2;planet3d.add(ring);scene3d.add(planet3d);
+for(let i=0;i<3;i++){const cap=makeCapital3D(i===0?.76:.38);cap.position.set(i===0?-300:280,i===0?170:270,-240-i*120);cap.rotation.z=i===0?-.1:.12;scene3d.add(cap);capital3d.push(cap)}
+ship3d=makeFighter3D(false);scene3d.add(ship3d);const ringGeo=new THREE.TorusGeometry(1,1,5,100);safeRing3d=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0x50eaff,transparent:true,opacity:.48}));safeRing3d.scale.set(safe.r,safe.r*.68,1);safeRing3d.position.z=-4;scene3d.add(safeRing3d);
+canvas.style.display='none';window.addEventListener('resize',resize3D,{passive:true});threeReady=true;resize3D()
+}catch(err){console.warn('3D renderer unavailable; using fallback renderer.',err);if(renderer3d){renderer3d.dispose();renderer3d.domElement.remove()}threeReady=false}}
+function resize3D(){if(!renderer3d)return;const w=document.querySelector('.arena').clientWidth;const h=w*H/W;renderer3d.setSize(w,h,false);renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));camera3d.aspect=W/H;camera3d.updateProjectionMatrix()}
+function worldPos(x,y,z=0){return new THREE.Vector3(x-W/2,H/2-y,z)}
+function draw3D(){if(!threeReady)return;clearDynamic();const t=performance.now()*.001;stars3d.rotation.z=t*.002;planet3d.rotation.y=t*.035;capital3d.forEach((c,i)=>{c.position.x+=Math.sin(t*.12+i)*.08;c.rotation.y=Math.sin(t*.2+i)*.035});
+safeRing3d.position.set(0,0,-4);const sp=worldPos(ship.x,ship.y,12);ship3d.position.copy(sp);ship3d.rotation.z=-(((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0))*.18;ship3d.rotation.x=Math.sin(t*9)*.025;
+if(shield>0||invuln>0){const bubble=new THREE.Mesh(new THREE.SphereGeometry(36,24,16),new THREE.MeshBasicMaterial({color:shield>0?0xa879ff:0xffffff,wireframe:true,transparent:true,opacity:.34}));bubble.position.copy(sp);addDynamic(bubble)}
+shots.forEach(b=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3.2,25,8),new THREE.MeshBasicMaterial({color:0x76f7ff}));m.rotation.x=Math.PI/2;m.position.copy(worldPos(b.x,b.y,8));addDynamic(m)});
+foeShots.forEach(b=>{const m=new THREE.Mesh(new THREE.SphereGeometry(5,10,8),new THREE.MeshBasicMaterial({color:0xff4f83}));m.position.copy(worldPos(b.x,b.y,4));addDynamic(m)});
+foes.forEach(e=>{const m=makeFighter3D(true);m.position.copy(worldPos(e.x,e.y,Math.sin(e.phase)*5));m.scale.setScalar(.65+e.r/55);m.rotation.z=Math.sin(e.phase)*.15;addDynamic(m)});
+asteroids.forEach(a=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(a.r,1),new THREE.MeshStandardMaterial({color:0x75879c,roughness:.94,flatShading:true}));m.position.copy(worldPos(a.x,a.y,-5));m.rotation.set(a.rot*.7,a.rot,a.rot*.4);addDynamic(m)});
+drops.forEach(p=>{const colors={rapid:0xffd778,shield:0x65f4ff,life:0x75f0a4,bomb:0xbd8cff,repair:0x75f0a4};const m=new THREE.Mesh(new THREE.OctahedronGeometry(11,1),new THREE.MeshStandardMaterial({color:colors[p.type]||0xffffff,metalness:.4,roughness:.2,emissive:colors[p.type]||0xffffff,emissiveIntensity:.5}));m.position.copy(worldPos(p.x,p.y,14));m.rotation.y=t*1.7;addDynamic(m)});
+sparks.forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(Math.max(1,p.size*.7),6,5),new THREE.MeshBasicMaterial({color:p.color}));m.position.copy(worldPos(p.x,p.y,20));addDynamic(m)});
+if(boss){const g=new THREE.Group();const hull=new THREE.Mesh(new THREE.OctahedronGeometry(65,1),new THREE.MeshStandardMaterial({color:0x65408f,metalness:.8,roughness:.25,emissive:0x41145c,emissiveIntensity:.55}));hull.scale.set(1.8,.68,.65);g.add(hull);const bridge=new THREE.Mesh(new THREE.BoxGeometry(50,18,18),mat3(0xc4a0f5,.8,.22,.4));bridge.position.set(0,10,40);g.add(bridge);for(let i=-2;i<=2;i++){const gun=new THREE.Mesh(new THREE.CylinderGeometry(4,5,30,10),new THREE.MeshBasicMaterial({color:0xff5c96}));gun.position.set(i*28,-34,12);gun.rotation.x=Math.PI/2;g.add(gun)}g.position.copy(worldPos(boss.x,boss.y,55));g.rotation.y=t*.12;addDynamic(g)}
+renderer3d.render(scene3d,camera3d)}
 function draw(){
+if(threeReady){draw3D();return}
 ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 let bg=ctx.createRadialGradient(W*.52,H*.4,10,W*.52,H*.4,H*.9);bg.addColorStop(0,'#182c52');bg.addColorStop(.45,'#0a1630');bg.addColorStop(1,'#02040c');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
 for(let i=0;i<7;i++){let x=W*(.12+i*.14)+Math.sin(i*8)*35,y=H*(.16+(i%3)*.2),g=ctx.createRadialGradient(x,y,2,x,y,150);g.addColorStop(0,i%2?'#a14d9c30':'#3f9acb30');g.addColorStop(1,'#182b5500');ctx.fillStyle=g;ctx.fillRect(x-160,y-160,320,320)}
@@ -123,6 +159,6 @@ window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase()
 window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='bomb')bomb();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('start').onclick=()=>{if(state==='paused')pause();else begin()};$('pause').onclick=pause;$('bomb').onclick=bomb;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ SOUND OFF':'♪ SOUND ON';if(!muted)beep(660,.08)};
-draw();hud();
+draw();hud();init3D();
 })();
 </script></body></html>
