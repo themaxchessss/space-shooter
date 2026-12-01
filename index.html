@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>Space Shooter — Rocket Survival</title>
+<style>
+:root{color-scheme:dark;--cyan:#55e7ff;--pink:#ff648e;--gold:#ffd36a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#17294c 0,#080d1c 58%);color:#eef7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:24px}
+main{width:min(100%,980px)}header{text-align:center;margin:4px 0 18px}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:.1em;margin:0;color:var(--cyan);text-shadow:0 0 22px #55e7ff55}header p{color:#aabbd4;margin:6px 0}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#101a2e;border:1px solid #2b4161;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-weight:700}.hud span{color:var(--gold)}
+.game-wrap{position:relative;border:1px solid #3b6081;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px #0008;background:#050a17}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#050a17c9;text-align:center;padding:22px}.overlay.hidden{display:none}.panel{max-width:440px}.panel h2{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 8px;color:var(--gold)}.panel p{color:#c2d1e6;line-height:1.55}
+button{border:0;border-radius:999px;background:linear-gradient(110deg,#55e7ff,#9a9bff);color:#07101e;font-weight:900;font-size:1rem;padding:12px 24px;cursor:pointer}button:hover{filter:brightness(1.12)}.help{text-align:center;color:#9eafc8;font-size:.92rem;margin:14px 0}.mobile{display:none;justify-content:center;gap:14px;margin-top:12px}.mobile button{min-width:76px}
+@media(max-width:650px){body{padding:12px}.mobile{display:flex}.hud{font-size:.9rem}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>SPACE SHOOTER</h1><p>Defend your ship. Stay inside the safe zone. Survive.</p></header>
+<div class="hud"><div>SCORE: <span id="score">0</span></div><div>LIVES: <span id="lives">♥ ♥ ♥</span></div><div>SAFE ZONE: <span id="zone">SAFE</span></div></div>
+<div class="game-wrap">
+<canvas id="game" width="960" height="600" aria-label="Space shooter game area"></canvas>
+<div class="overlay" id="overlay"><div class="panel"><h2 id="headline">READY, PILOT?</h2><p id="message">Shoot incoming enemy ships and dodge their fire. You have 3 lives. Stay outside the glowing safe zone for 3 seconds and you will lose a life!</p><button id="start">START GAME</button></div></div>
+</div>
+<div class="mobile"><button id="left" aria-label="Move left">◀</button><button id="fire">FIRE ✦</button><button id="right" aria-label="Move right">▶</button></div>
+<p class="help">Move: WASD or arrow keys · Shoot: Space · On touch screens, use the buttons below.</p>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const $=id=>document.getElementById(id);
+let running=false,score=0,lives=3,last=0,spawn=0,outside=0,shotCooldown=0,enemyShots=[];
+const keys={},bullets=[],enemies=[],stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,s:.5+Math.random()*2}));
+const safe={x:W/2,y:H/2,r:Math.min(W,H)*.39};
+const ship={x:W/2,y:H-85,v:300,r:17};
+function hud(){ $('score').textContent=score; $('lives').textContent='♥ '.repeat(lives).trim()||'—'; }
+function reset(){score=0;lives=3;ship.x=W/2;ship.y=H-85;outside=0;spawn=0;bullets.length=0;enemies.length=0;enemyShots.length=0;hud();$('zone').textContent='SAFE';}
+function start(){reset();running=true;$('overlay').classList.add('hidden');last=performance.now();requestAnimationFrame(loop);}
+function end(title,msg){running=false;$('headline').textContent=title;$('message').textContent=msg;$('start').textContent='PLAY AGAIN';$('overlay').classList.remove('hidden');}
+function loseLife(reason){lives--;outside=0;ship.x=W/2;ship.y=H-85;hud();if(lives<=0)end('SHIP DESTROYED',reason+' Final score: '+score+'.');}
+function drawShip(){ctx.save();ctx.translate(ship.x,ship.y);ctx.fillStyle='#55e7ff';ctx.shadowColor='#55e7ff';ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(16,17);ctx.lineTo(0,10);ctx.lineTo(-16,17);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-3,5,0,Math.PI*2);ctx.fill();ctx.restore();}
+function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop);}
+function update(dt){
+stars.forEach(s=>{s.y+=s.s*35*dt;if(s.y>H){s.y=0;s.x=Math.random()*W;}});
+let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+const mag=Math.hypot(dx,dy)||1;ship.x+=dx/mag*ship.v*dt;ship.y+=dy/mag*ship.v*dt;ship.x=Math.max(18,Math.min(W-18,ship.x));ship.y=Math.max(25,Math.min(H-20,ship.y));
+const dist=Math.hypot(ship.x-safe.x,ship.y-safe.y);if(dist>safe.r){outside+=dt;$('zone').textContent='RETURN! '+Math.max(0,3-outside).toFixed(1)+'s';if(outside>=3)loseLife('You stayed outside the safe zone too long.');}else{outside=0;$('zone').textContent='SAFE';}
+shotCooldown-=dt;if((keys[' ']||keys.fire)&&shotCooldown<=0){bullets.push({x:ship.x,y:ship.y-23,v:520});shotCooldown=.22;}
+spawn-=dt;if(spawn<=0){enemies.push({x:50+Math.random()*(W-100),y:-25,v:75+Math.random()*65,r:15,hp:1});spawn=.8+Math.random()*.7;}
+bullets.forEach(b=>b.y-=b.v*dt);enemyShots.forEach(b=>{b.y+=b.v*dt;if(Math.hypot(b.x-ship.x,b.y-ship.y)<19){b.y=H+50;loseLife('An enemy laser hit your ship.');}});
+enemies.forEach(e=>{e.y+=e.v*dt;if(Math.random()<dt*.28)enemyShots.push({x:e.x,y:e.y+10,v:210});if(Math.hypot(e.x-ship.x,e.y-ship.y)<e.r+12){e.y=H+50;loseLife('An enemy ship crashed into you.');}
+bullets.forEach(b=>{if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+5){e.y=H+50;b.y=-50;score+=10;hud();}});});
+for(let i=bullets.length-1;i>=0;i--)if(bullets[i].y<0)bullets.splice(i,1);
+for(let i=enemies.length-1;i>=0;i--)if(enemies[i].y>H+40)enemies.splice(i,1);
+for(let i=enemyShots.length-1;i>=0;i--)if(enemyShots[i].y>H+20)enemyShots.splice(i,1);
+}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#070d1d';ctx.fillRect(0,0,W,H);stars.forEach(s=>{ctx.fillStyle='#b8d8ff';ctx.globalAlpha=.35+s.s*.2;ctx.fillRect(s.x,s.y,s.s,s.s);});ctx.globalAlpha=1;
+ctx.save();ctx.strokeStyle='#55e7ff';ctx.globalAlpha=.45;ctx.lineWidth=3;ctx.setLineDash([12,10]);ctx.beginPath();ctx.arc(safe.x,safe.y,safe.r,0,Math.PI*2);ctx.stroke();ctx.restore();
+bullets.forEach(b=>{ctx.fillStyle='#ffe27a';ctx.shadowColor='#ffe27a';ctx.shadowBlur=12;ctx.fillRect(b.x-2,b.y-10,4,15);});ctx.shadowBlur=0;
+enemyShots.forEach(b=>{ctx.fillStyle='#ff648e';ctx.shadowColor='#ff648e';ctx.shadowBlur=12;ctx.fillRect(b.x-3,b.y-4,6,13);});ctx.shadowBlur=0;
+enemies.forEach(e=>{ctx.fillStyle='#ff648e';ctx.shadowColor='#ff648e';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(e.x,e.y+17);ctx.lineTo(e.x-17,e.y-12);ctx.lineTo(e.x,e.y-5);ctx.lineTo(e.x+17,e.y-12);ctx.closePath();ctx.fill();});ctx.shadowBlur=0;drawShip();
+}
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' ')keys[' ']=true;});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+$('start').addEventListener('click',start);
+function hold(id,key){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));}
+hold('left','ArrowLeft');hold('right','ArrowRight');hold('fire','fire');
+draw();
+})();
+</script>
+</body>
+</html>
