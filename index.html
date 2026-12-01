@@ -15,7 +15,7 @@ button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px soli
 @media(max-width:650px){body{padding:8px}.hud{grid-template-columns:repeat(3,1fr)}.stat{padding:6px}.mobile{display:grid}.info{font-size:.75rem}}
 </style></head>
 <body><main>
-<header><h1>STARFALL</h1><p>3D SPACE COMBAT • FLY THROUGH THE FRONTIER • DEFEND THE GALAXY</p></header>
+<header><h1>STARFALL</h1><p>CINEMATIC SPACE OPERA • FIGHTER SQUADRONS • CAPITAL SHIP BATTLES</p></header>
 <section class="hud" aria-label="Game statistics">
 <div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>BEST</small><strong id="best">0</strong></div><div class="stat"><small>HULL</small><strong id="lives">♥ ♥ ♥</strong></div><div class="stat"><small>WAVE</small><strong id="wave">1</strong></div><div class="stat"><small>COMBO</small><strong id="combo">x1</strong></div><div class="stat"><small>STATUS</small><strong id="status">READY</strong></div></section>
 <div class="arena"><canvas id="game" width="960" height="600" aria-label="Starfall space shooter game"></canvas>
@@ -80,12 +80,20 @@ ctx.shadowBlur=0;ctx.strokeStyle=enemy?'#ff9bb5':'#d4fbff';ctx.lineWidth=1.4;ctx
 let glass=ctx.createLinearGradient(-8,-20,8,8);glass.addColorStop(0,'#fff');glass.addColorStop(.25,enemy?'#ffb3d0':'#aaffff');glass.addColorStop(1,enemy?'#3d376e':'#135b86');ctx.fillStyle=glass;ctx.beginPath();ctx.moveTo(-5,-17);ctx.lineTo(0,-23);ctx.lineTo(5,-17);ctx.lineTo(7,-3);ctx.lineTo(0,3);ctx.lineTo(-7,-3);ctx.closePath();ctx.fill();
 let flame=ctx.createLinearGradient(0,14,0,39);flame.addColorStop(0,enemy?'#ff496d':'#a4ffff');flame.addColorStop(.5,enemy?'#ff8b3d':'#36bfff');flame.addColorStop(1,'#ffffff00');ctx.fillStyle=flame;ctx.shadowColor=enemy?'#ff456c':'#48cfff';ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(-6,14);ctx.lineTo(0,39);ctx.lineTo(6,14);ctx.closePath();ctx.fill();ctx.restore();
 }
+function drawFleet(){
+// Distant original capital ships give the arena a cinematic space-opera scale.
+function flagship(x,y,s,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.globalAlpha=.56;ctx.shadowColor='#638fc8';ctx.shadowBlur=22;let g=ctx.createLinearGradient(-150,-55,150,55);g.addColorStop(0,'#182b46');g.addColorStop(.48,'#71839a');g.addColorStop(1,'#17243c');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-166,-13);ctx.lineTo(-104,-48);ctx.lineTo(82,-37);ctx.lineTo(155,-5);ctx.lineTo(102,31);ctx.lineTo(-96,42);ctx.lineTo(-166,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9db4cc';ctx.beginPath();ctx.moveTo(-22,-34);ctx.lineTo(35,-29);ctx.lineTo(62,-5);ctx.lineTo(22,14);ctx.lineTo(-28,7);ctx.closePath();ctx.fill();ctx.fillStyle='#f5c978';for(let i=0;i<18;i++){let px=-110+i*12;ctx.fillRect(px,-7+Math.abs(px)*.09,3,2);ctx.fillRect(px,9-Math.abs(px)*.09,3,2)}ctx.fillStyle='#75dfff';for(let i=-1;i<=1;i++)ctx.fillRect(-164,-8+i*8,5,3);ctx.restore()}
+flagship(W*.28,H*.28,.68,-.12);flagship(W*.64,H*.12,.36,.1);
+// Tiny escort craft formations crossing the distant starfield.
+for(let i=0;i<5;i++){let x=W*(.12+i*.16),y=H*(.39+(i%2)*.035);ctx.save();ctx.translate(x,y);ctx.scale(.22,.22);ctx.globalAlpha=.65;ctx.fillStyle='#9bb6d4';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(34,13);ctx.lineTo(8,9);ctx.lineTo(0,18);ctx.lineTo(-8,9);ctx.lineTo(-34,13);ctx.closePath();ctx.fill();ctx.fillStyle='#72dfff';ctx.fillRect(-3,12,6,18);ctx.restore()}
+}
 function draw(){
 ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 let bg=ctx.createRadialGradient(W*.52,H*.4,10,W*.52,H*.4,H*.9);bg.addColorStop(0,'#182c52');bg.addColorStop(.45,'#0a1630');bg.addColorStop(1,'#02040c');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
 for(let i=0;i<7;i++){let x=W*(.12+i*.14)+Math.sin(i*8)*35,y=H*(.16+(i%3)*.2),g=ctx.createRadialGradient(x,y,2,x,y,150);g.addColorStop(0,i%2?'#a14d9c30':'#3f9acb30');g.addColorStop(1,'#182b5500');ctx.fillStyle=g;ctx.fillRect(x-160,y-160,320,320)}
 let pg=ctx.createRadialGradient(W*.82-30,H*.22-35,8,W*.82,H*.22,115);pg.addColorStop(0,'#c5d2e8');pg.addColorStop(.65,'#536b91');pg.addColorStop(.9,'#182b4d');pg.addColorStop(1,'#9ceaff');ctx.save();ctx.shadowColor='#68cfff';ctx.shadowBlur=24;ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.82,H*.22,87,0,Math.PI*2);ctx.fill();ctx.restore();
 ctx.save();ctx.beginPath();ctx.ellipse(W*.82,H*.22,126,24,-.18,0,Math.PI*2);ctx.strokeStyle='#a8dfff66';ctx.lineWidth=7;ctx.stroke();ctx.restore();
+drawFleet();
 stars.forEach(s=>{let px=W/2+s.x*W*.72/s.z,py=H/2+s.y*H*.72/s.z;if(px<0||px>W||py<0||py>H)return;let size=(1-s.z)*3.5+.4;ctx.globalAlpha=.35+(1-s.z)*.65;ctx.fillStyle='#d7efff';ctx.fillRect(px,py,size,size);if(keys[' ']&&s.z<.38){ctx.strokeStyle='#a5eaff88';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-s.x*24,py-s.y*24);ctx.stroke()}});ctx.globalAlpha=1;
 ctx.save();ctx.strokeStyle='#65f4ff';ctx.globalAlpha=.28;ctx.lineWidth=2;ctx.setLineDash([9,12]);ctx.beginPath();ctx.ellipse(safe.x,safe.y,safe.r,safe.r*.68,0,0,Math.PI*2);ctx.stroke();ctx.restore();
 shots.forEach(b=>{let g=ctx.createLinearGradient(b.x,b.y-18,b.x,b.y+9);g.addColorStop(0,'#fff');g.addColorStop(.35,'#b8ffff');g.addColorStop(1,'#29baff00');ctx.fillStyle=g;ctx.shadowColor='#5ff4ff';ctx.shadowBlur=16;ctx.fillRect(b.x-3,b.y-18,6,28)});
