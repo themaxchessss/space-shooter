@@ -73,6 +73,46 @@ button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px soli
 .flight-hud .flight-bracket{z-index:1}
 @media(max-width:650px){.flight-hud .cockpit-dash{height:17%;min-height:55px}.flight-hud .dash-screen{height:35%;width:19%}.flight-hud .flight-bottom{bottom:18%;font-size:8px}.flight-hud .canopy-rail{bottom:10%;width:5%}}
 .command-deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.command-card{background:linear-gradient(145deg,#132943,#081323);border:1px solid #315878;border-radius:12px;padding:9px;text-align:center;min-width:0}.command-card small{display:block;color:#80a9c6;font-size:.65rem;letter-spacing:.12em}.command-card strong{display:block;color:#ffd778;font-size:.95rem;margin-top:4px}.command-card em{display:block;color:#93b4d0;font-size:.7rem;font-style:normal;margin-top:3px}.command-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}.command-actions button{font-size:.82rem}.hangar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.hangar button{border-radius:12px;min-height:66px;line-height:1.35;background:linear-gradient(145deg,#172b46,#0a1425);font-size:.78rem}.hangar button strong{display:block;color:#ffd778;font-size:.9rem}.hangar button:disabled{opacity:.42;filter:grayscale(1)}.hangar-title{text-align:center;color:#8fb4d0;font-size:.72rem;letter-spacing:.18em;margin:12px 0 5px}@media(max-width:650px){.hangar{grid-template-columns:1fr}.hangar button{min-height:52px}}.progress-track{height:6px;border-radius:9px;background:#25364c;overflow:hidden;margin-top:6px}.progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65f4ff,#ffd778);transition:width .2s}.achievement-feed{color:#a9c6df;text-align:center;font-size:.76rem;min-height:18px;margin:4px 0}@media(max-width:650px){.command-deck{grid-template-columns:repeat(2,minmax(0,1fr))}.command-card{padding:7px}}
+
+/* Galaxy Atlas: twelve selectable cinematic destination scenes */
+.panel{width:min(100%,480px)}
+.galaxy-atlas{margin:18px 0 16px;padding:18px;border:1px solid #315477;border-radius:18px;background:linear-gradient(145deg,#0b172b,#101d35 58%,#091322);box-shadow:0 16px 42px #0007}
+.atlas-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;text-align:left;margin-bottom:14px}
+.atlas-kicker{font:800 9px ui-monospace,monospace;letter-spacing:.22em;color:#65f4ff}
+.atlas-heading h2{font-size:clamp(1.25rem,3vw,1.8rem);letter-spacing:.12em;margin:4px 0;color:#eafaff}
+.atlas-heading p{font-size:.82rem;color:#91a9c6;margin:0;max-width:520px}
+.atlas-current{min-width:150px;padding:9px 12px;border:1px solid #65f4ff55;border-radius:10px;background:#07182b;text-align:right;color:#7897b8;font:700 9px ui-monospace,monospace}
+.atlas-current strong{display:block;color:#ffd778;font-size:11px;margin-top:4px}
+.destination-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.destination-card{min-width:0;padding:7px;border-radius:12px;border:1px solid #304965;background:linear-gradient(145deg,#13243c,#0b1425);text-align:left;white-space:normal;display:block}
+.destination-card.selected{border-color:#65f4ff;box-shadow:0 0 0 1px #65f4ff55,0 0 20px #37dfff26;background:linear-gradient(145deg,#17374c,#0b1728)}
+.destination-card strong{display:block;font-size:.78rem;color:#e9f7ff;margin:7px 2px 2px;line-height:1.2}
+.destination-card small{display:block;color:#91a9c6;font-size:.65rem;line-height:1.3;margin:0 2px 3px}
+.scene-art{height:78px;display:block;position:relative;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 90%,#1a5c77,#071328 70%);isolation:isolate}
+.scene-art:before{content:"";position:absolute;width:54px;height:54px;left:calc(50% - 27px);top:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e5fbff,#6ca6c7 42%,#18334e 78%);box-shadow:0 0 18px #65dfff66}
+.scene-art:after{content:"";position:absolute;width:110px;height:23px;left:calc(50% - 55px);bottom:8px;background:linear-gradient(90deg,transparent,#b6faff,#416b91,transparent);clip-path:polygon(0 55%,37% 25%,48% 0,58% 25%,100% 55%,65% 72%,50% 100%,35% 72%);filter:drop-shadow(0 0 5px #65eaff)}
+.scene-art i{position:absolute;z-index:2;left:0;right:0;bottom:0;height:24px;background:repeating-linear-gradient(90deg,transparent 0 17px,#8befff33 18px 19px),linear-gradient(0deg,#49dfff24,transparent);border-top:1px solid #74efff55}
+.scene-hangar{background:linear-gradient(180deg,#07182c,#15516a 65%,#061222)}.scene-hangar:before{width:64px;height:44px;top:5px;left:calc(50% - 32px);border-radius:45% 45% 12% 12%;background:linear-gradient(90deg,#345b75,#d6fbff,#345b75);box-shadow:0 0 20px #65eaff88}
+.scene-capital{background:radial-gradient(ellipse at 50% 80%,#472c69,#080c20 70%)}.scene-capital:before{width:95px;height:34px;top:15px;left:calc(50% - 47px);border-radius:50%;background:linear-gradient(180deg,#d5c2f5,#5e4a85 60%,#211c42);box-shadow:0 0 18px #b77cff88}.scene-capital:after{width:125px;height:12px;bottom:18px}
+.scene-alien{background:linear-gradient(180deg,#09182a,#145447 75%,#071624)}.scene-alien:before{background:radial-gradient(circle at 35% 28%,#e2ffe7,#67d59c 44%,#145044 80%);box-shadow:0 0 20px #71ffbf88}
+.scene-squadron{background:radial-gradient(ellipse at 50% 70%,#24547c,#071426 70%)}.scene-squadron:before{width:32px;height:32px;left:calc(50% - 16px);top:8px}.scene-squadron:after{width:130px;height:34px;bottom:8px;clip-path:polygon(0 45%,22% 25%,30% 0,38% 25%,62% 25%,70% 0,78% 25%,100% 45%,76% 68%,70% 100%,62% 70%,38% 70%,30% 100%,24% 68%)}
+.scene-station{background:radial-gradient(ellipse at 50% 80%,#283e68,#080f22 72%)}.scene-station:before{width:76px;height:24px;top:20px;border-radius:7px;background:linear-gradient(90deg,#8faac8,#344c6b,#b5d9f0);box-shadow:0 0 12px #83bfff77}.scene-station:after{width:130px;height:8px;bottom:25px}
+.scene-wormhole{background:radial-gradient(ellipse at 50% 48%,#a13fbd,#28104b 32%,#080b20 72%)}.scene-wormhole:before{width:48px;height:48px;top:10px;border:8px solid #d68aff;background:#120a30;box-shadow:0 0 22px #db75ff;border-radius:50%}.scene-wormhole:after{display:none}
+.scene-mothership{background:radial-gradient(ellipse at 50% 85%,#622342,#0b0b1d 70%)}.scene-mothership:before{width:115px;height:38px;top:16px;left:calc(50% - 57px);background:linear-gradient(180deg,#d18ba8,#53263f 65%,#1c122c);clip-path:polygon(0 35%,20% 12%,35% 0,65% 0,80% 12%,100% 35%,85% 100%,50% 72%,15% 100%);border-radius:0;box-shadow:0 0 20px #ff638d88}
+.scene-reactor{background:radial-gradient(ellipse at 50% 48%,#1a9a9b,#061b2a 65%)}.scene-reactor:before{width:48px;height:48px;top:9px;background:radial-gradient(circle,#efffff 0%,#67fff1 25%,#087e8a 62%,transparent 72%);box-shadow:0 0 28px #57fff0}
+.scene-bridge{background:linear-gradient(180deg,#081426,#254563 55%,#081426)}.scene-bridge:before{width:110px;height:38px;top:12px;left:calc(50% - 55px);border-radius:6px;background:repeating-linear-gradient(90deg,#a7f3ff 0 2px,#203d5a 3px 12px);box-shadow:0 0 18px #5adfff77}
+.scene-launch{background:linear-gradient(180deg,#111a3a,#654a62 65%,#0b1223)}.scene-launch:before{width:66px;height:45px;top:2px;background:radial-gradient(circle at 50% 50%,#fff1bd,#e8a85d 45%,#6c4962 78%);box-shadow:0 0 22px #ffc87888}
+.scene-mining{background:radial-gradient(ellipse at 50% 90%,#604a39,#101421 70%)}.scene-mining:before{width:49px;height:42px;top:15px;background:radial-gradient(circle at 35% 25%,#e0c9a4,#8b7559 50%,#332a29 85%);clip-path:polygon(50% 0,90% 20%,100% 65%,65% 100%,15% 85%,0 35%);border-radius:0;box-shadow:0 0 16px #ffc07877}
+.maxchess-ad{position:relative;display:flex;align-items:center;gap:18px;max-width:1040px;margin:20px auto 28px;padding:18px 22px 26px;border:1px solid #8c713b;border-radius:17px;background:radial-gradient(ellipse at 8% 50%,#45361d 0%,#11131d 43%,#080d19 100%);box-shadow:0 14px 40px #0008;overflow:hidden}
+.maxchess-ad:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 0 52%,#65dfff0b 52.2%,transparent 53%)}
+.ad-queen{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border-radius:16px;border:1px solid #d5ad57;color:#ffd778;background:linear-gradient(145deg,#342817,#0b1220);font-size:49px;text-shadow:0 0 18px #ffcf69;box-shadow:0 0 24px #f9c65c22}
+.ad-copy{flex:1;min-width:0}.ad-copy>span{font:800 9px ui-monospace,monospace;letter-spacing:.22em;color:#65dfff}.ad-copy h2{font-size:clamp(1rem,2.7vw,1.4rem);letter-spacing:.07em;margin:4px 0;color:#ffe1a0}.ad-copy p{margin:0;color:#c5d4e8;font-size:.9rem}.ad-copy strong{color:#ffd778}
+.maxchess-ad>a{position:relative;z-index:1;white-space:nowrap;text-decoration:none;padding:12px 17px;border-radius:999px;background:linear-gradient(110deg,#ffd778,#fff0bd);color:#16101a;font-weight:900;font-size:.78rem;box-shadow:0 0 20px #ffcf6940}
+.maxchess-ad>a:focus-visible{outline:3px solid white;outline-offset:3px}
+.ad-disclosure{position:absolute;right:22px;bottom:8px;color:#7589a7;font-size:9px;letter-spacing:.05em}
+@media(max-width:760px){.destination-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.atlas-heading{align-items:start;flex-direction:column}.atlas-current{min-width:0;text-align:left}.maxchess-ad{gap:12px;padding:14px 14px 29px}.ad-queen{flex-basis:48px;width:48px;height:48px;font-size:37px}.maxchess-ad>a{padding:10px 12px;font-size:.68rem}}
+@media(max-width:520px){.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scene-art{height:70px}.destination-card strong{font-size:.75rem}.destination-card small{font-size:.62rem}.maxchess-ad{flex-wrap:wrap}.ad-copy{flex:1 1 calc(100% - 65px)}.maxchess-ad>a{margin-left:60px}.ad-disclosure{left:14px;right:auto}}
+
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script></head>
 <body><main>
 <header><h1>STARFALL</h1><p>CINEMATIC SPACE OPERA • FIGHTER SQUADRONS • CAPITAL SHIP BATTLES</p></header>
@@ -87,11 +127,36 @@ button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px soli
 <div class="command-card"><small>WINGMAN DRONE</small><strong id="droneLabel">ONLINE</strong><em id="droneInfo">Cover fire active</em></div>
 <div class="command-card"><small>ACTIVE CONTRACT</small><strong id="contractLabel">HUNT</strong><em id="contractProgress">0 / 20 eliminations</em></div>
 </div>
-<div class="hangar-title">PILOT HANGAR • PERMANENT SHIP MODULES</div><div class="command-deck"><div class="command-card"><small>HANGAR CREDITS</small><strong id="hangarCredits">0</strong><em>Earned in missions</em></div><div class="command-card"><small>ENGINE MODULE</small><strong id="engineLevel">LEVEL 0</strong><em>Improves fighter speed</em></div><div class="command-card"><small>ARMOR MODULE</small><strong id="armorLevel">LEVEL 0</strong><em>Extra starting hull</em></div></div><div class="hangar"><button id="buyEngine"><strong>ENGINE BOOST</strong>Upgrade • 100 credits</button><button id="buyArmor"><strong>HULL PLATING</strong>Upgrade • 140 credits</button><button id="buyCapacitor"><strong>EMP CAPACITOR</strong>Upgrade • 120 credits</button></div><div class="command-actions"><button id="weaponCycle">⇄ CHANGE WEAPON</button><button id="droneToggle">◈ WINGMAN: ON</button><button id="emp">⚡ EMP PULSE <span id="empCount">1</span></button><button id="pause">Ⅱ PAUSE</button><button id="bomb">✦ SMART BOMB <span id="bombCount">1</span></button><button id="sound">♪ SOUND ON</button></div>
+<div class="hangar-title">PILOT HANGAR • PERMANENT SHIP MODULES</div><div class="command-deck"><div class="command-card"><small>HANGAR CREDITS</small><strong id="hangarCredits">0</strong><em>Earned in missions</em></div><div class="command-card"><small>ENGINE MODULE</small><strong id="engineLevel">LEVEL 0</strong><em>Improves fighter speed</em></div><div class="command-card"><small>ARMOR MODULE</small><strong id="armorLevel">LEVEL 0</strong><em>Extra starting hull</em></div></div><div class="hangar"><button id="buyEngine"><strong>ENGINE BOOST</strong>Upgrade • 100 credits</button><button id="buyArmor"><strong>HULL PLATING</strong>Upgrade • 140 credits</button><button id="buyCapacitor"><strong>EMP CAPACITOR</strong>Upgrade • 120 credits</button></div>
+<section class="galaxy-atlas" aria-labelledby="atlasTitle">
+  <div class="atlas-heading"><div><span class="atlas-kicker">STARFALL EXPLORATION NETWORK</span><h2 id="atlasTitle">GALAXY DESTINATIONS</h2><p>Choose a region. Each destination changes the atmosphere and planetary color palette.</p></div><div class="atlas-current">SELECTED <strong id="destinationName">ADVANCED COCKPIT</strong></div></div>
+  <div class="destination-grid">
+    <button class="destination-card selected" type="button" data-destination="0" aria-pressed="true"><span class="scene-art scene-cockpit"><i></i></span><strong>Advanced Cockpit</strong><small>Flight deck • navigation systems</small></button>
+    <button class="destination-card" type="button" data-destination="1" aria-pressed="false"><span class="scene-art scene-hangar"><i></i></span><strong>Orbital Hangar</strong><small>Fighter bays • repair platforms</small></button>
+    <button class="destination-card" type="button" data-destination="2" aria-pressed="false"><span class="scene-art scene-capital"><i></i></span><strong>Capital Ship</strong><small>Heavy fleet • deep-space patrol</small></button>
+    <button class="destination-card" type="button" data-destination="3" aria-pressed="false"><span class="scene-art scene-alien"><i></i></span><strong>Alien Worlds</strong><small>Uncharted planets • ring systems</small></button>
+    <button class="destination-card" type="button" data-destination="4" aria-pressed="false"><span class="scene-art scene-squadron"><i></i></span><strong>Fighter Squadron</strong><small>Wing formations • escort flight</small></button>
+    <button class="destination-card" type="button" data-destination="5" aria-pressed="false"><span class="scene-art scene-station"><i></i></span><strong>Space Station</strong><small>Orbital docks • station lights</small></button>
+    <button class="destination-card" type="button" data-destination="6" aria-pressed="false"><span class="scene-art scene-wormhole"><i></i></span><strong>Wormhole</strong><small>Warp corridor • energy rings</small></button>
+    <button class="destination-card" type="button" data-destination="7" aria-pressed="false"><span class="scene-art scene-mothership"><i></i></span><strong>Alien Mothership</strong><small>Hostile territory • command threat</small></button>
+    <button class="destination-card" type="button" data-destination="8" aria-pressed="false"><span class="scene-art scene-reactor"><i></i></span><strong>Reactor Room</strong><small>Core chamber • power conduits</small></button>
+    <button class="destination-card" type="button" data-destination="9" aria-pressed="false"><span class="scene-art scene-bridge"><i></i></span><strong>Command Bridge</strong><small>Fleet command • panoramic views</small></button>
+    <button class="destination-card" type="button" data-destination="10" aria-pressed="false"><span class="scene-art scene-launch"><i></i></span><strong>Launch Platform</strong><small>Launch gantry • planetary horizon</small></button>
+    <button class="destination-card" type="button" data-destination="11" aria-pressed="false"><span class="scene-art scene-mining"><i></i></span><strong>Mining Colony</strong><small>Asteroid fields • industrial outpost</small></button>
+  </div>
+</section>
+<div class="command-actions"><button id="weaponCycle">⇄ CHANGE WEAPON</button><button id="droneToggle">◈ WINGMAN: ON</button><button id="emp">⚡ EMP PULSE <span id="empCount">1</span></button><button id="pause">Ⅱ PAUSE</button><button id="bomb">✦ SMART BOMB <span id="bombCount">1</span></button><button id="sound">♪ SOUND ON</button></div>
 <p class="achievement-feed" id="achievementFeed" aria-live="polite">FLIGHT SYSTEMS ONLINE • CONTRACT ACCEPTED</p>
 <div class="mobile"><button data-key="ArrowUp">▲</button><button class="fire" data-key="fire">FIRE</button><button data-key="bomb">✦</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
 <p class="info">Touch and drag to steer + fire • Use FIRE for stationary shots • ✦ for smart bomb. Gold = rapid fire • Blue = shield • Green = repair. Stay inside the cyan safe zone!</p>
 </main>
+
+<section class="maxchess-ad" aria-label="MaxChess advertisement">
+  <div class="ad-queen" aria-hidden="true">♛</div>
+  <div class="ad-copy"><span>STARFALL RECOMMENDS</span><h2>SWAP STAR SYSTEMS FOR CHESS SQUARES.</h2><p>Take a break from the stars. Play free chess at <strong>MaxChess</strong>.</p></div>
+  <a href="https://themaxchessss.github.io/" target="_blank" rel="noopener noreferrer">PLAY FREE CHESS <span aria-hidden="true">↗</span></a>
+  <small class="ad-disclosure">Advertisement • MaxChess is a separate free chess website</small>
+</section>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
@@ -105,6 +170,39 @@ const safe={x:W/2,y:H/2,r:235};
 const shots=[],foeShots=[],foes=[],drops=[],sparks=[],asteroids=[];
 try{best=+(localStorage.getItem('starfallBest')||0);pilotXP=+(localStorage.getItem('starfallXP')||0);unlockedAwards=JSON.parse(localStorage.getItem('starfallAwards')||'[]')}catch{}$('best').textContent=best;
 const scale={rookie:.78,pilot:1,ace:1.28};
+
+const destinations=[
+{name:'ADVANCED COCKPIT',sky:0x07152a,planet:0x426a93,atmo:0x65cfff,ring:0xa4eaff,fog:0x0a1b31},
+{name:'ORBITAL HANGAR',sky:0x041a2b,planet:0x2b708a,atmo:0x55edff,ring:0x8cfaff,fog:0x08283a},
+{name:'CAPITAL SHIP',sky:0x160b27,planet:0x76518e,atmo:0xc38bff,ring:0xf1c4ff,fog:0x1a1030},
+{name:'ALIEN WORLDS',sky:0x0b1d2c,planet:0x48a58e,atmo:0x7dffd4,ring:0xb4ffe4,fog:0x0d2a2d},
+{name:'FIGHTER SQUADRON',sky:0x07182a,planet:0x526d9d,atmo:0x7dbaff,ring:0xc5e5ff,fog:0x0b1d35},
+{name:'SPACE STATION',sky:0x11162b,planet:0x6b759a,atmo:0x9ba9ff,ring:0xd0d8ff,fog:0x171d37},
+{name:'WORMHOLE',sky:0x1c092c,planet:0x7b3b9e,atmo:0xe36cff,ring:0xf7a8ff,fog:0x260d38},
+{name:'ALIEN MOTHERSHIP',sky:0x1a0818,planet:0x79344f,atmo:0xff638d,ring:0xffb0cb,fog:0x260d20},
+{name:'REACTOR ROOM',sky:0x061c24,planet:0x2b8b8a,atmo:0x62fff0,ring:0xb2fff8,fog:0x092b31},
+{name:'COMMAND BRIDGE',sky:0x101b32,planet:0x587a9f,atmo:0x80dfff,ring:0xc2f2ff,fog:0x14263d},
+{name:'LAUNCH PLATFORM',sky:0x1b1428,planet:0x8b6a4e,atmo:0xffc878,ring:0xffe3a4,fog:0x2b2031},
+{name:'MINING COLONY',sky:0x17131e,planet:0x82705a,atmo:0xffb878,ring:0xffd9a8,fog:0x29201c}
+];
+let destinationIndex=0;
+function applyDestination(index){
+ destinationIndex=Math.max(0,Math.min(destinations.length-1,index|0));
+ const d=destinations[destinationIndex];
+ document.querySelectorAll('[data-destination]').forEach(b=>{const active=Number(b.dataset.destination)===destinationIndex;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ const label=$('destinationName');if(label)label.textContent=d.name;
+ if(scene3d&&THREE){
+  scene3d.background.setHex(d.sky);scene3d.fog.color.setHex(d.fog);
+  if(planet3d&&planet3d.children.length>=3){
+   planet3d.children[0].material.color.setHex(d.planet);
+   planet3d.children[1].material.color.setHex(d.atmo);
+   planet3d.children[2].material.color.setHex(d.ring);
+  }
+ }
+ announce('DESTINATION SELECTED • '+d.name);
+}
+document.querySelectorAll('[data-destination]').forEach(b=>b.addEventListener('click',()=>{applyDestination(Number(b.dataset.destination));beep(520,.07,'triangle')}));
+
 function audioContext(){audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}
 function tone(freq,duration=.12,type='sawtooth',volume=.045,slide=0){if(muted)return;try{let a=audioContext(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(25,freq+slide),a.currentTime+duration);g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration)}catch{}}
 function noiseBurst(duration=.22,volume=.055,filter=900){if(muted)return;try{let a=audioContext(),n=Math.floor(a.sampleRate*duration),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);let src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=filter;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(a.destination);src.start()}catch{}}
@@ -236,7 +334,7 @@ renderer3d.render(scene3d,camera3d);updateFlightHud()}
 function draw(){
 if(threeReady){draw3D();return}
 ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-let bg=ctx.createRadialGradient(W*.52,H*.4,10,W*.52,H*.4,H*.9);bg.addColorStop(0,'#182c52');bg.addColorStop(.45,'#0a1630');bg.addColorStop(1,'#02040c');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
+let d=destinations[destinationIndex],bg=ctx.createRadialGradient(W*.52,H*.4,10,W*.52,H*.4,H*.9);bg.addColorStop(0,'#'+d.planet.toString(16).padStart(6,'0'));bg.addColorStop(.45,'#'+d.fog.toString(16).padStart(6,'0'));bg.addColorStop(1,'#'+d.sky.toString(16).padStart(6,'0'));ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
 for(let i=0;i<7;i++){let x=W*(.12+i*.14)+Math.sin(i*8)*35,y=H*(.16+(i%3)*.2),g=ctx.createRadialGradient(x,y,2,x,y,150);g.addColorStop(0,i%2?'#a14d9c30':'#3f9acb30');g.addColorStop(1,'#182b5500');ctx.fillStyle=g;ctx.fillRect(x-160,y-160,320,320)}
 let pg=ctx.createRadialGradient(W*.82-30,H*.22-35,8,W*.82,H*.22,115);pg.addColorStop(0,'#c5d2e8');pg.addColorStop(.65,'#536b91');pg.addColorStop(.9,'#182b4d');pg.addColorStop(1,'#9ceaff');ctx.save();ctx.shadowColor='#68cfff';ctx.shadowBlur=24;ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.82,H*.22,87,0,Math.PI*2);ctx.fill();ctx.restore();
 ctx.save();ctx.beginPath();ctx.ellipse(W*.82,H*.22,126,24,-.18,0,Math.PI*2);ctx.strokeStyle='#a8dfff66';ctx.lineWidth=7;ctx.stroke();ctx.restore();
@@ -263,6 +361,6 @@ window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='bomb')bomb();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('start').onclick=()=>{if(state==='paused')pause();else begin()};$('pause').onclick=pause;$('bomb').onclick=bomb;$('emp').onclick=empPulse;$('weaponCycle').onclick=()=>{weaponMode=(weaponMode+1)%3;refreshCommandDeck();announce('WEAPON CONFIGURATION: '+['STANDARD','SPREAD','PULSE'][weaponMode]);beep(560,.08)};$('droneToggle').onclick=()=>{droneEnabled=!droneEnabled;refreshCommandDeck();announce(droneEnabled?'WINGMAN DRONE DEPLOYED':'WINGMAN DRONE RECALLED');beep(droneEnabled?720:260,.1)};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ SOUND OFF':'♪ SOUND ON';if(!muted)beep(660,.08)};
-$('buyEngine').onclick=()=>buyModule('engine');$('buyArmor').onclick=()=>buyModule('armor');$('buyCapacitor').onclick=()=>buyModule('capacitor');draw();hud();refreshCommandDeck();refreshHangar();init3D();
+$('buyEngine').onclick=()=>buyModule('engine');$('buyArmor').onclick=()=>buyModule('armor');$('buyCapacitor').onclick=()=>buyModule('capacitor');draw();hud();refreshCommandDeck();refreshHangar();init3D();applyDestination(destinationIndex);
 })();
 </script></body></html>
