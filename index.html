@@ -209,7 +209,8 @@ if(screenFlash>0){ctx.fillStyle='rgba(255,70,110,'+(screenFlash*.22)+')';ctx.fil
 let vg=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.8);vg.addColorStop(.55,'#0000');vg.addColorStop(1,'#0008');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);ctx.restore();
 }
 window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[k]=true;if(k==='p'&&state!=='menu'&&state!=='over')pause();if(k==='x')bomb()});
-window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='bomb')bomb();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('start').onclick=()=>{if(state==='paused')pause();else begin()};$('pause').onclick=pause;$('bomb').onclick=bomb;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ SOUND OFF':'♪ SOUND ON';if(!muted)beep(660,.08)};
 draw();hud();init3D();
