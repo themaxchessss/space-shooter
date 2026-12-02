@@ -76,7 +76,8 @@ button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px soli
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
 const keys=Object.create(null),stars=Array.from({length:260},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()}));
-let state='menu',last=0,score=0,best=0,lives=3,wave=1,combo=1,comboClock=0,spawnClock=0,shotClock=0,rapid=0,shield=0,invuln=0,bombs=1,shake=0,muted=false,audio=null,difficulty='pilot',boss=null,bossDue=5,kills=0,asteroidClock=2,zoneClock=0,screenFlash=0,waveBanner=0;\nlet pilotXP=0,weaponMode=0,droneEnabled=true,droneClock=0,contractTarget=20,contractProgress=0,contractDone=false,unlockedAwards=[],missionPickups=0,damageDealt=0;
+let state='menu',last=0,score=0,best=0,lives=3,wave=1,combo=1,comboClock=0,spawnClock=0,shotClock=0,rapid=0,shield=0,invuln=0,bombs=1,shake=0,muted=false,audio=null,difficulty='pilot',boss=null,bossDue=5,kills=0,asteroidClock=2,zoneClock=0,screenFlash=0,waveBanner=0;
+let pilotXP=0,weaponMode=0,droneEnabled=true,droneClock=0,contractTarget=20,contractProgress=0,contractDone=false,unlockedAwards=[],missionPickups=0,damageDealt=0;
 const ship={x:W/2,y:H-85,speed:360,r:15};
 const safe={x:W/2,y:H/2,r:235};
 const shots=[],foeShots=[],foes=[],drops=[],sparks=[],asteroids=[];
