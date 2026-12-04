@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b19">
-<meta name="starfall-build" content="2026-12-03b-safe-launch-diagnostic">
+<meta name="starfall-build" content="2026-12-03c-dom-recovery">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0"><title>STARFALL — 3D Space Combat</title>
@@ -166,7 +166,7 @@ button,select{font:inherit;border-radius:999px;padding:10px 17px;border:1px soli
 </section>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+const $=id=>{let el=document.getElementById(id);if(!el){console.warn('STARFALL recovered missing UI element:',id);el=document.createElement(id==='game'?'canvas':'span');el.id=id;el.hidden=true;document.body.appendChild(el)}return el},canvas=$('game'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
 const keys=Object.create(null),stars=Array.from({length:260},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()}));
 let state='menu',last=0,score=0,best=0,lives=3,wave=1,combo=1,comboClock=0,spawnClock=0,shotClock=0,rapid=0,shield=0,invuln=0,bombs=1,shake=0,muted=false,audio=null,difficulty='pilot',boss=null,bossDue=5,kills=0,asteroidClock=2,zoneClock=0,screenFlash=0,waveBanner=0;
 let pilotXP=0,weaponMode=0,droneEnabled=true,droneClock=0,contractTarget=20,contractProgress=0,contractDone=false,unlockedAwards=[],missionPickups=0,damageDealt=0;
@@ -378,7 +378,7 @@ window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase()
 window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='bomb')bomb();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-let launchTapAt=0;
+let launchTapAt=0,launchStage='idle';
 function launchMission(){
   const now=performance.now();
   if(now-launchTapAt<450)return;
@@ -389,7 +389,7 @@ function launchMission(){
   }catch(err){
     console.error('STARFALL launch error:',err);
     state='menu';
-    const detail='Launch error: '+(err&&err.message?err.message:String(err))+' (diagnostic build 2026-12-03b)';
+    const detail='Launch error during '+launchStage+': '+(err&&err.message?err.message:String(err))+' (recovery build 2026-12-03c)';
     // Never let a missing display element hide the original launch exception.
     const headline=document.getElementById('headline');
     const message=document.getElementById('message');
