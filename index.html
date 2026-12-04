@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b19">
-<meta name="starfall-build" content="2026-12-03-launch-diagnostic">
+<meta name="starfall-build" content="2026-12-03b-safe-launch-diagnostic">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0"><title>STARFALL — 3D Space Combat</title>
@@ -378,7 +378,47 @@ window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase()
 window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='bomb')bomb();else keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-let launchTapAt=0;function launchMission(){const now=performance.now();if(now-launchTapAt<450)return;launchTapAt=now;try{if(state==='paused'){pause();return}begin()}catch(err){console.error('STARFALL launch error:',err);state='menu';$('headline').textContent='LAUNCH SYSTEM ERROR';$('message').textContent='Launch error: '+(err&&err.message?err.message:String(err))+' (build 2026-12-03)';$('start').textContent='TRY AGAIN';$('overlay').classList.remove('hidden')}}$('start').addEventListener('pointerup',e=>{e.preventDefault();launchMission()});$('start').addEventListener('click',launchMission);$('pause').onclick=pause;$('bomb').onclick=bomb;$('emp').onclick=empPulse;$('weaponCycle').onclick=()=>{weaponMode=(weaponMode+1)%3;refreshCommandDeck();announce('WEAPON CONFIGURATION: '+['STANDARD','SPREAD','PULSE'][weaponMode]);beep(560,.08)};$('droneToggle').onclick=()=>{droneEnabled=!droneEnabled;refreshCommandDeck();announce(droneEnabled?'WINGMAN DRONE DEPLOYED':'WINGMAN DRONE RECALLED');beep(droneEnabled?720:260,.1)};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ SOUND OFF':'♪ SOUND ON';if(!muted)beep(660,.08)};
+let launchTapAt=0;
+function launchMission(){
+  const now=performance.now();
+  if(now-launchTapAt<450)return;
+  launchTapAt=now;
+  try{
+    if(state==='paused'){pause();return}
+    begin();
+  }catch(err){
+    console.error('STARFALL launch error:',err);
+    state='menu';
+    const detail='Launch error: '+(err&&err.message?err.message:String(err))+' (diagnostic build 2026-12-03b)';
+    // Never let a missing display element hide the original launch exception.
+    const headline=document.getElementById('headline');
+    const message=document.getElementById('message');
+    const start=document.getElementById('start');
+    const overlayEl=document.getElementById('overlay');
+    if(headline)headline.textContent='LAUNCH SYSTEM ERROR';
+    if(message)message.textContent=detail;
+    else{
+      let diagnostic=document.getElementById('launchDiagnostic');
+      if(!diagnostic){
+        diagnostic=document.createElement('p');
+        diagnostic.id='launchDiagnostic';
+        diagnostic.style.cssText='color:#ffd778;font-weight:700;overflow-wrap:anywhere';
+        const panel=overlayEl&&overlayEl.querySelector('.panel');
+        (panel||document.body).appendChild(diagnostic);
+      }
+      diagnostic.textContent=detail;
+    }
+    if(start)start.textContent='TRY AGAIN';
+    if(overlayEl)overlayEl.classList.remove('hidden');
+  }
+}
+const startButton=document.getElementById('start');
+if(startButton){
+  startButton.addEventListener('pointerup',e=>{e.preventDefault();launchMission()});
+  startButton.addEventListener('click',launchMission);
+}else{
+  console.error('STARFALL startup: #start button is missing');
+}$('pause').onclick=pause;$('bomb').onclick=bomb;$('emp').onclick=empPulse;$('weaponCycle').onclick=()=>{weaponMode=(weaponMode+1)%3;refreshCommandDeck();announce('WEAPON CONFIGURATION: '+['STANDARD','SPREAD','PULSE'][weaponMode]);beep(560,.08)};$('droneToggle').onclick=()=>{droneEnabled=!droneEnabled;refreshCommandDeck();announce(droneEnabled?'WINGMAN DRONE DEPLOYED':'WINGMAN DRONE RECALLED');beep(droneEnabled?720:260,.1)};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ SOUND OFF':'♪ SOUND ON';if(!muted)beep(660,.08)};
 $('buyEngine').onclick=()=>buyModule('engine');$('buyArmor').onclick=()=>buyModule('armor');$('buyCapacitor').onclick=()=>buyModule('capacitor');draw();hud();refreshCommandDeck();refreshHangar();init3D();applyDestination(destinationIndex);
 })();
 </script></body></html>
