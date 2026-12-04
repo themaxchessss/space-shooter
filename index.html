@@ -236,16 +236,23 @@ function hud(){$('score').textContent=score.toLocaleString();$('best').textConte
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('starfallBest',String(best))}catch{}}}
 function reset(){score=0;const fighterOptions={vanguard:{lives:3,speed:360},interceptor:{lives:3,speed:445},guardian:{lives:4,speed:315},striker:{lives:3,speed:340}};fighterClass=$('shipClass').value;if(!fighterOptions[fighterClass])fighterClass='vanguard';$('shipClass').value=fighterClass;const fighterStats=fighterOptions[fighterClass];hangarUpgrades={engine:Math.max(0,Math.min(5,Number(hangarUpgrades.engine)||0)),armor:Math.max(0,Math.min(3,Number(hangarUpgrades.armor)||0)),capacitor:Math.max(0,Math.min(4,Number(hangarUpgrades.capacitor)||0))};lives=fighterStats.lives+hangarUpgrades.armor;ship.speed=fighterStats.speed*(1+hangarUpgrades.engine*.08);wave=1;kills=0;missionPickups=0;contractProgress=0;contractDone=false;damageDealt=0;asteroidClock=2;zoneClock=0;screenFlash=0;waveBanner=0;asteroids.length=0;combo=1;comboClock=0;spawnClock=.5;shotClock=0;rapid=shield=invuln=0;bombs=1;boss=null;bossDue=5;weaponMode=0;droneClock=0;empCharges=1+hangarUpgrades.capacitor;empCooldown=0;sectorEvent='CLEAR';eventClock=0;eventNotice=0;ship.x=W/2;ship.y=H-85;shots.length=foeShots.length=foes.length=drops.length=sparks.length=asteroids.length=0;$('bossTrack').hidden=true;hud();announce('NEW SORTIE • ELIMINATE 20 HOSTILES FOR CONTRACT BONUS')}
 function begin(){
-  // Set the game state only after reset succeeds, preventing a half-started mission.
+  // Identify the exact startup phase if any part of launch fails.
+  launchStage='read-settings';
   difficulty=$('difficulty').value||'pilot';
+  launchStage='reset-hud-and-ship';
   reset();
+  launchStage='set-playing-state';
   last=performance.now();
   state='playing';
   $('pause').textContent='Ⅱ PAUSE';
   $('overlay').classList.add('hidden');
+  launchStage='draw-first-frame';
   draw();
+  launchStage='start-animation';
   requestAnimationFrame(frame);
+  launchStage='start-audio';
   try{beep(620,.12)}catch(soundError){console.warn('Launch sound unavailable:',soundError)}
+  launchStage='complete';
 }
 function overlay(title,msg,button='PLAY AGAIN'){stopEngine();sfx('damage');state='over';$('headline').textContent=title;$('message').textContent=msg+' Final score: '+score.toLocaleString()+'. Best: '+best.toLocaleString()+'.';$('start').textContent=button;$('overlay').classList.remove('hidden')}
 function pause(){if(state==='playing'){stopEngine();state='paused';$('headline').textContent='MISSION PAUSED';$('message').textContent='Your ship is safe. Resume when ready.';$('start').textContent='RESUME MISSION';$('overlay').classList.remove('hidden');$('pause').textContent='▶ RESUME'}else if(state==='paused'){state='playing';engineHum();$('overlay').classList.add('hidden');$('pause').textContent='Ⅱ PAUSE';last=performance.now();requestAnimationFrame(frame)}}
