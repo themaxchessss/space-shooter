@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b19">
-<meta name="starfall-build" content="2026-12-03d-enemy-expansion">
+<meta name="starfall-build" content="2026-12-03e-cinematic-armada">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0"><title>STARFALL — 3D Space Combat</title>
@@ -304,11 +304,23 @@ let glass=ctx.createLinearGradient(-8,-20,8,8);glass.addColorStop(0,'#fff');glas
 let flame=ctx.createLinearGradient(0,14,0,39);flame.addColorStop(0,enemy?'#ff496d':'#a4ffff');flame.addColorStop(.5,enemy?'#ff8b3d':'#36bfff');flame.addColorStop(1,'#ffffff00');ctx.fillStyle=flame;ctx.shadowColor=enemy?'#ff456c':'#48cfff';ctx.shadowBlur=20;ctx.beginPath();ctx.moveTo(-6,14);ctx.lineTo(0,39);ctx.lineTo(6,14);ctx.closePath();ctx.fill();ctx.restore();
 }
 function drawFleet(){
-// Distant original capital ships give the arena a cinematic space-opera scale.
-function flagship(x,y,s,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.globalAlpha=.56;ctx.shadowColor='#638fc8';ctx.shadowBlur=22;let g=ctx.createLinearGradient(-150,-55,150,55);g.addColorStop(0,'#182b46');g.addColorStop(.48,'#71839a');g.addColorStop(1,'#17243c');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-166,-13);ctx.lineTo(-104,-48);ctx.lineTo(82,-37);ctx.lineTo(155,-5);ctx.lineTo(102,31);ctx.lineTo(-96,42);ctx.lineTo(-166,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9db4cc';ctx.beginPath();ctx.moveTo(-22,-34);ctx.lineTo(35,-29);ctx.lineTo(62,-5);ctx.lineTo(22,14);ctx.lineTo(-28,7);ctx.closePath();ctx.fill();ctx.fillStyle='#f5c978';for(let i=0;i<18;i++){let px=-110+i*12;ctx.fillRect(px,-7+Math.abs(px)*.09,3,2);ctx.fillRect(px,9-Math.abs(px)*.09,3,2)}ctx.fillStyle='#75dfff';for(let i=-1;i<=1;i++)ctx.fillRect(-164,-8+i*8,5,3);ctx.restore()}
-flagship(W*.28,H*.28,.68,-.12);flagship(W*.64,H*.12,.36,.1);
-// Tiny escort craft formations crossing the distant starfield.
-for(let i=0;i<5;i++){let x=W*(.12+i*.16),y=H*(.39+(i%2)*.035);ctx.save();ctx.translate(x,y);ctx.scale(.22,.22);ctx.globalAlpha=.65;ctx.fillStyle='#9bb6d4';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(34,13);ctx.lineTo(8,9);ctx.lineTo(0,18);ctx.lineTo(-8,9);ctx.lineTo(-34,13);ctx.closePath();ctx.fill();ctx.fillStyle='#72dfff';ctx.fillRect(-3,12,6,18);ctx.restore()}
+// Original cinematic armada: layered dreadnoughts, escort wings and distant laser exchanges.
+const t=performance.now()*.001;
+function flagship(x,y,s,angle=0,variant=0){
+ctx.save();ctx.translate(x,y+Math.sin(t*.42+variant)*4);ctx.rotate(angle);ctx.scale(s,s);ctx.globalAlpha=.66;
+ctx.shadowColor=variant===1?'#ff765f':'#638fc8';ctx.shadowBlur=28;
+let g=ctx.createLinearGradient(-180,-62,180,62);g.addColorStop(0,'#101c31');g.addColorStop(.25,'#506780');g.addColorStop(.52,'#a8b8c8');g.addColorStop(.78,'#354a64');g.addColorStop(1,'#101a2c');
+ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-190,-12);ctx.lineTo(-126,-55);ctx.lineTo(92,-45);ctx.lineTo(176,-18);ctx.lineTo(194,0);ctx.lineTo(140,28);ctx.lineTo(-105,48);ctx.lineTo(-190,15);ctx.closePath();ctx.fill();
+ctx.shadowBlur=0;ctx.fillStyle='#1a2a43';ctx.beginPath();ctx.moveTo(-75,-36);ctx.lineTo(42,-32);ctx.lineTo(104,-9);ctx.lineTo(54,19);ctx.lineTo(-58,15);ctx.closePath();ctx.fill();
+ctx.fillStyle='#b9c9d8';ctx.beginPath();ctx.moveTo(-24,-40);ctx.lineTo(30,-37);ctx.lineTo(64,-11);ctx.lineTo(24,5);ctx.lineTo(-28,1);ctx.closePath();ctx.fill();
+ctx.fillStyle='#f5c978';for(let i=0;i<24;i++){let px=-140+i*11.5;let edge=7+Math.abs(px)*.12;ctx.fillRect(px,-edge,4,3);ctx.fillRect(px,edge-2,4,3)}
+ctx.fillStyle=variant===1?'#ff795e':'#75dfff';for(let i=-1;i<=1;i++){ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.fillRect(-190,-9+i*9,8,5)}
+ctx.shadowBlur=5;ctx.fillStyle='#d5e4f2';for(let i=-2;i<=2;i++){ctx.fillRect(i*35-5,-43,10,13);ctx.fillRect(i*35-5,29,10,10)}
+ctx.fillStyle=variant===1?'#ff765f':'#8df5ff';ctx.beginPath();ctx.arc(13,-22,4+Math.sin(t*4+variant)*1.5,0,Math.PI*2);ctx.fill();ctx.restore()
+}
+flagship(W*.26,H*.25,.72,-.10,0);flagship(W*.72,H*.14,.42,.12,1);flagship(W*.57,H*.39,.24,-.08,0);
+for(let i=0;i<7;i++){let x=W*(.10+i*.125)+Math.sin(t*.55+i*.8)*13,y=H*(.43+Math.abs(3-i)*.012)+Math.cos(t+i)*3;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t+i)*.025);ctx.scale(.24,.24);ctx.globalAlpha=.78;ctx.shadowColor='#73dfff';ctx.shadowBlur=10;ctx.fillStyle='#9bb6d4';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(39,14);ctx.lineTo(10,9);ctx.lineTo(0,20);ctx.lineTo(-10,9);ctx.lineTo(-39,14);ctx.closePath();ctx.fill();ctx.fillStyle='#72dfff';ctx.fillRect(-4,12,8,22);ctx.restore()}
+for(let i=0;i<4;i++){let x=((t*38+i*237)%(W+100))-50,y=H*(.17+i*.055);ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle=i%2?'#ff6c79':'#72eaff';ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+42,y-9);ctx.stroke();ctx.restore()}
 }
 
 /* TRUE 3D RENDERER — Three.js. The original canvas renderer remains as a fallback. */
